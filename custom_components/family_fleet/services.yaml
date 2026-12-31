@@ -1,0 +1,74 @@
+prenota:
+  name: Prenota Veicolo
+  description: Crea una nuova prenotazione verificando che il veicolo sia libero.
+  fields:
+    entity_id:
+      name: Veicolo (Calendario o Sensore)
+      required: true
+      selector:
+        entity:
+          integration: family_fleet
+    conducente:
+      name: Conducente
+      required: true
+      example: "Marco"
+      selector:
+        text:
+    inizio:
+      name: Data e ora inizio
+      required: true
+      selector:
+        datetime:
+    fine:
+      name: Data e ora fine
+      required: true
+      selector:
+        datetime:
+    nota:
+      name: Motivo / Destinazione
+      required: false
+      example: "Spesa"
+      selector:
+        text:
+
+prendi_ora:
+  name: Prendi Veicolo Ora
+  description: Avvia subito l'utilizzo del veicolo fino all'orario indicato o alla prossima prenotazione.
+  fields:
+    entity_id:
+      name: Veicolo (Calendario o Sensore)
+      required: true
+      selector:
+        entity:
+          integration: family_fleet
+    conducente:
+      name: Conducente
+      required: true
+      example: "Giulia"
+      selector:
+        text:
+    durata_minuti:
+      name: Durata prevista (minuti)
+      default: 120
+      selector:
+        number:
+          min: 15
+          max: 1440
+          step: 15
+          unit_of_measurement: min
+    nota:
+      name: Nota
+      required: false
+      selector:
+        text:
+
+rilascia:
+  name: Rilascia Veicolo Ora
+  description: Termina in anticipo la prenotazione attiva e rende il veicolo disponibile.
+  fields:
+    entity_id:
+      name: Veicolo (Calendario o Sensore)
+      required: true
+      selector:
+        entity:
+          integration: family_fleet

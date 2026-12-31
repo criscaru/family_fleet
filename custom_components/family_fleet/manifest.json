@@ -1,0 +1,13 @@
+{
+  "domain": "family_fleet",
+  "name": "Family Fleet (Gestione Auto Locale)",
+  "codeowners": ["@tuo-utente-github"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com",
+  "requirements": [],
+  "version": "1.0.0"
+}
