@@ -31,6 +31,55 @@ prenota:
       selector:
         text:
 
+prenota_utente:
+  name: Prenota veicolo come utente connesso
+  description: Prenota il veicolo selezionato usando il nome dell'utente Home Assistant autenticato.
+  fields:
+    entity_id:
+      name: Veicolo
+      required: true
+      selector:
+        entity:
+          integration: family_fleet
+          domain:
+            - calendar
+            - sensor
+    modalita:
+      name: Modalità
+      required: true
+      selector:
+        select:
+          options:
+            - label: Immediata
+              value: immediata
+            - label: Pianificata
+              value: pianificata
+    inizio:
+      name: Data e ora inizio (per prenotazioni pianificate)
+      required: false
+      selector:
+        datetime:
+    fine:
+      name: Data e ora fine (per prenotazioni pianificate)
+      required: false
+      selector:
+        datetime:
+    durata_minuti:
+      name: Durata prevista (per prenotazioni immediate)
+      required: false
+      default: 120
+      selector:
+        number:
+          min: 15
+          max: 1440
+          step: 15
+          unit_of_measurement: min
+    nota:
+      name: Motivo / Destinazione
+      required: false
+      selector:
+        text:
+
 prendi_ora:
   name: Prendi Veicolo Ora
   description: Avvia subito l'utilizzo del veicolo fino all'orario indicato o alla prossima prenotazione.

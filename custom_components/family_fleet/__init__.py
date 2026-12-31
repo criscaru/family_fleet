@@ -8,7 +8,13 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, SERVICE_BOOK, SERVICE_RELEASE, SERVICE_TAKE_NOW
+from .const import (
+    DOMAIN,
+    SERVICE_BOOK,
+    SERVICE_BOOK_AS_USER,
+    SERVICE_RELEASE,
+    SERVICE_TAKE_NOW,
+)
 from .coordinator import FamilyFleetCoordinator
 
 PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.SENSOR]
@@ -61,6 +67,42 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 note=call.data.get("nota", ""),
             )
 
+        async def handle_book_as_user(call: ServiceCall) -> None:
+            user_id = call.context.user_id
+            if not user_id:
+                raise HomeAssistantError(
+                    "La prenotazione richiede un utente Home Assistant autenticato."
+                )
+
+            user = await hass.auth.async_get_user(user_id)
+            if not user or not user.name or not user.name.strip():
+                raise HomeAssistantError(
+                    "Impossibile identificare l'utente Home Assistant che prenota."
+                )
+
+            coord = _get_coordinator_from_entity(hass, call.data["entity_id"])
+            note = call.data.get("nota", "")
+            if call.data["modalita"] == "immediata":
+                await coord.async_take_now(
+                    driver=user.name.strip(),
+                    duration_minutes=call.data["durata_minuti"],
+                    note=note,
+                )
+                return
+
+            start = dt_util.parse_datetime(call.data.get("inizio", ""))
+            end = dt_util.parse_datetime(call.data.get("fine", ""))
+            if not start or not end:
+                raise HomeAssistantError(
+                    "Per una prenotazione pianificata indica data e ora di inizio e fine."
+                )
+            await coord.async_add_booking(
+                driver=user.name.strip(),
+                start=start,
+                end=end,
+                note=note,
+            )
+
         async def handle_release(call: ServiceCall) -> None:
             coord = _get_coordinator_from_entity(hass, call.data["entity_id"])
             await coord.async_release_now()
@@ -75,6 +117,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     vol.Required("conducente"): cv.string,
                     vol.Required("inizio"): cv.string,
                     vol.Required("fine"): cv.string,
+                    vol.Optional("nota", default=""): cv.string,
+                }
+            ),
+        )
+
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_BOOK_AS_USER,
+            handle_book_as_user,
+            schema=vol.Schema(
+                {
+                    vol.Required("entity_id"): cv.entity_id,
+                    vol.Required("modalita"): vol.In(("immediata", "pianificata")),
+                    vol.Optional("inizio"): cv.string,
+                    vol.Optional("fine"): cv.string,
+                    vol.Optional("durata_minuti", default=120): vol.All(
+                        int, vol.Range(min=15, max=1440)
+                    ),
                     vol.Optional("nota", default=""): cv.string,
                 }
             ),
