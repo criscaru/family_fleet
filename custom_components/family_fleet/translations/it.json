@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aggiungi un veicolo alla flotta",
+        "description": "Inserisci i dati del veicolo da gestire in locale.",
+        "data": {
+          "vehicle_name": "Nome veicolo (es. Panda, Auto Famiglia)",
+          "license_plate": "Targa o nota (opzionale)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Questo veicolo è già stato configurato."
+    }
+  }
+}
