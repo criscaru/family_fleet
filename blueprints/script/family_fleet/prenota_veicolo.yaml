@@ -2,60 +2,69 @@ blueprint:
   name: Prenota un veicolo Family Fleet
   description: Mostra un modulo per prenotare subito o pianificare l'uso di un veicolo.
   domain: script
-
-fields:
-  veicolo:
-    name: Veicolo
-    description: Seleziona un calendario o sensore Family Fleet.
-    required: true
-    selector:
-      entity:
-        integration: family_fleet
-        domain:
-          - calendar
-          - sensor
-  modalita:
-    name: Modalità
-    required: true
-    selector:
-      select:
-        options:
-          - label: Prenota subito
-            value: immediata
-          - label: Pianifica
-            value: pianificata
-  inizio:
-    name: Inizio (solo per prenotazioni pianificate)
-    required: false
-    selector:
-      datetime:
-  fine:
-    name: Fine (solo per prenotazioni pianificate)
-    required: false
-    selector:
-      datetime:
-  durata_minuti:
-    name: Durata (solo per prenotazioni immediate)
-    description: In minuti; l'uso termina prima se il veicolo ha una prenotazione successiva.
-    default: 120
-    selector:
-      number:
-        min: 15
-        max: 1440
-        step: 15
-        unit_of_measurement: min
-  nota:
-    name: Motivo o destinazione
-    required: false
-    selector:
-      text:
+  input:
+    veicolo:
+      name: Veicolo
+      description: Seleziona un calendario o sensore Family Fleet.
+      selector:
+        entity:
+          integration: family_fleet
+          domain:
+            - calendar
+            - sensor
+    modalita:
+      name: Modalità
+      default: immediata
+      selector:
+        select:
+          options:
+            - label: Prenota subito
+              value: immediata
+            - label: Pianifica
+              value: pianificata
+    inizio:
+      name: Inizio
+      description: Data e ora di inizio della prenotazione pianificata.
+      default: ""
+      visible:
+        field: modalita
+        value: pianificata
+      selector:
+        datetime:
+    fine:
+      name: Fine
+      description: Data e ora di fine della prenotazione pianificata.
+      default: ""
+      visible:
+        field: modalita
+        value: pianificata
+      selector:
+        datetime:
+    durata_minuti:
+      name: Durata
+      description: In minuti; l'uso termina prima se il veicolo ha una prenotazione successiva.
+      default: 120
+      visible:
+        field: modalita
+        value: immediata
+      selector:
+        number:
+          min: 15
+          max: 1440
+          step: 15
+          unit_of_measurement: min
+    nota:
+      name: Motivo o destinazione
+      default: ""
+      selector:
+        text:
 
 sequence:
   - action: family_fleet.prenota_utente
     data:
-      entity_id: "{{ veicolo }}"
-      modalita: "{{ modalita }}"
-      inizio: "{{ inizio | default('', true) }}"
-      fine: "{{ fine | default('', true) }}"
-      durata_minuti: "{{ durata_minuti | default(120) }}"
-      nota: "{{ nota | default('', true) }}"
+      entity_id: !input veicolo
+      modalita: !input modalita
+      inizio: !input inizio
+      fine: !input fine
+      durata_minuti: !input durata_minuti
+      nota: !input nota

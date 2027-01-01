@@ -1,7 +1,7 @@
 {
   "domain": "family_fleet",
   "name": "Family Fleet (Gestione Auto Locale)",
-  "codeowners": ["@tuo-utente-github"],
+  "codeowners": ["@criscar"],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com",
