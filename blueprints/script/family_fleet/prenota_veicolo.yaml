@@ -3,15 +3,6 @@ blueprint:
   description: Mostra un modulo per prenotare subito o pianificare l'uso di un veicolo.
   domain: script
   input:
-    veicolo:
-      name: Veicolo
-      description: Seleziona un calendario o sensore Family Fleet.
-      selector:
-        entity:
-          integration: family_fleet
-          domain:
-            - calendar
-            - sensor
     modalita:
       name: Modalità
       default: immediata
@@ -59,10 +50,22 @@ blueprint:
       selector:
         text:
 
+fields:
+  veicolo:
+    name: Veicolo
+    description: Seleziona un calendario o sensore Family Fleet.
+    required: true
+    selector:
+      entity:
+        integration: family_fleet
+        domain:
+          - calendar
+          - sensor
+
 sequence:
   - action: family_fleet.prenota_utente
     data:
-      entity_id: !input veicolo
+      entity_id: "{{ veicolo }}"
       modalita: !input modalita
       inizio: !input inizio
       fine: !input fine
